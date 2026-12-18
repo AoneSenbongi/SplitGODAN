@@ -41,3 +41,7 @@ git clone https://github.com/KAKURITU-P/W2In-Pads.git ../W2In-Pads
 git -C ../W2In-Pads checkout b9c3c50c130c3ed85272f8f232cc2a036b936f90
 python ../W2In-Pads/tools/build_w2in.py godan-w2in SplitGODAN-0.1.9.w2in
 ~~~
+
+## ライセンス
+
+[MIT License](LICENSE) © 2026 AoneSenbongi
