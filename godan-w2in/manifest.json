@@ -1,0 +1,18 @@
+{
+  "specVersion": "0.1",
+  "id": "dev.splitgodan.trackpad",
+  "name": "分割GODAN",
+  "version": "0.1.9",
+  "entry": "content/index.html",
+  "description": "母音と子音の間にトラックパッドを置いた縦持ち用の分割GODAN。",
+  "protocol": { "min": 1, "max": 1 },
+  "permissions": {
+    "required": [
+      { "id": "input.keyboard", "reason": "ローマ字、変換、確定、修飾キーを送信する。" },
+      { "id": "input.pointer", "reason": "中央パッドと左右のクリック帯を操作する。" },
+      { "id": "input.scroll", "reason": "専用帯またはパッドの二本指操作で縦スクロールする。" },
+      { "id": "input.text", "reason": "日本語の句読点や括弧、記号を送信する。" }
+    ],
+    "optional": []
+  }
+}

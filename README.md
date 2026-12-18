@@ -1,0 +1,43 @@
+# 分割GODAN（SplitGODAN）
+
+縦持ちのスマートフォンから両手の親指でPCを操作するためのW2IN用入力パネルです。左に母音、右に子音を配置し、中央のトラックパッドには左右どちらの親指でも届くようにしました。配列は [VR-GODAN](https://github.com/AoneSenbongi/VR-GODAN) を参考にしています。
+
+## SWingRDPで使う
+
+1. [SplitGODAN-0.1.9.w2in](./SplitGODAN-0.1.9.w2in) を開き、Download raw file でスマートフォンに保存します。
+2. [SWingRDP](https://github.com/KAKURITU-P/SWingRDP) のInput管理からファイルを追加します。未署名の試作版です。キーボード、ポインター、スクロール、テキスト入力の権限を確認し、分割GODANを選びます。
+3. SWingRDP 1.3.0-beta.4で端末側のズームを使う場合は、Input詳細の「SWingRDP独自拡張の権限」で表示の拡大・移動を承認します。更新時には再承認が必要です。
+
+## 操作
+
+| 操作 | 動作 |
+| --- | --- |
+| K → A → N → A | ローマ字のキー入力。Windowsの日本語IMEでSpaceを押して変換、Enterで確定 |
+| 文字キーをフリック | キーに表示された方向の文字を入力。下方向は数字 |
+| 記号 | 記号ページに切り替え |
+| Shift・Ctrl・Alt | タップで次のキーまで有効。押しながら別のキーも操作可能 |
+| パッドを指1本で操作 | 移動でカーソル操作、タップで左クリック |
+| パッド下の左右ボタン | 左右クリック。押したまま別の指でドラッグ可能 |
+| パッド左の帯 | 縦スクロール |
+| パッドでピンチ | 拡大・縮小 |
+| 2本指ドラッグ | 通常時は縦スクロール、拡大中は表示範囲を移動 |
+| Win | タップでWindowsキー。上で拡大、下で縮小、左で全体表示に復帰 |
+
+独自APIが使えない場合や権限が未承認の場合、ズーム操作は接続先のWindows拡大鏡にショートカットを送ります。
+
+## 検証状況
+
+0.1.9ではSWingRDPの実験的な表示制御APIに対応しました。自動テストと模擬接続でのSDK呼び出しを確認済みです。0.1.9のAndroid実機と実RDPでの表示は未検証です。
+
+旧版0.1.8ではSWingRDP 1.2.1の実RDP接続でWindows拡大鏡の表示範囲を左右に移動できました。[W2INの第三者Input動作報告](https://github.com/KAKURITU-P/W2In/blob/main/docs/33-third-party-execution-reports.md)にはGodanの実行例が記載されています。W2IN規格への適合性試験は未実施です。
+
+## テストとビルド
+
+Node.js、Python 3、Gitを使います。リポジトリのルートで実行してください。
+
+~~~sh
+node --test w2in-tests/input.test.cjs
+git clone https://github.com/KAKURITU-P/W2In-Pads.git ../W2In-Pads
+git -C ../W2In-Pads checkout b9c3c50c130c3ed85272f8f232cc2a036b936f90
+python ../W2In-Pads/tools/build_w2in.py godan-w2in SplitGODAN-0.1.9.w2in
+~~~
