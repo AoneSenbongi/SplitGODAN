@@ -10,8 +10,8 @@
 
 ## SWingRDPで使う
 
-1. [SplitGODAN-0.1.9.w2in](./SplitGODAN-0.1.9.w2in) を開き、Download raw file でスマートフォンに保存します。
-2. [SWingRDP](https://github.com/KAKURITU-P/SWingRDP) のInput管理からファイルを追加します。未署名の試作版です。キーボード、ポインター、スクロール、テキスト入力の権限を確認し、分割GODANを選びます。
+1. [SplitGODAN-0.1.9-signed.w2in](./SplitGODAN-0.1.9-signed.w2in) を開き、Download raw file でスマートフォンに保存します。
+2. [SWingRDP](https://github.com/KAKURITU-P/SWingRDP) のInput管理からファイルを追加します。Ed25519で署名した試作版です。キーボード、ポインター、スクロール、テキスト入力の権限を確認し、分割GODANを選びます。
 3. SWingRDP 1.3.0-beta.4で端末側のズームを使う場合は、Input詳細の「SWingRDP独自拡張の権限」で表示の拡大・移動を承認します。更新時には再承認が必要です。
 
 ## 操作
@@ -30,6 +30,12 @@
 | Win | タップでWindowsキー。上で拡大、下で縮小、左で全体表示に復帰 |
 
 独自APIが使えない場合や権限が未承認の場合、ズーム操作は接続先のWindows拡大鏡にショートカットを送ります。
+
+## 署名
+
+署名鍵のSHA-256指紋は `4a3914c6a3b47805b4ff411b0a3bd1b15aa3d49c406f41e07b58c10ff242f039` です。SWingRDP 1.3.0-beta.4のPackageReaderで署名を検証しました。
+
+[未署名版](./SplitGODAN-0.1.9.w2in)と署名版では、Runtimeが識別する発行元が変わります。移行時には権限の再承認が必要になる場合があります。未署名版からの移行は実機で未検証です。下記のビルド手順では未署名版を生成します。
 
 ## 検証状況
 
