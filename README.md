@@ -2,6 +2,12 @@
 
 縦持ちのスマートフォンから両手の親指でPCを操作するためのW2IN用入力パネルです。左に母音、右に子音を配置し、中央のトラックパッドには左右どちらの親指でも届くようにしました。配列は [VR-GODAN](https://github.com/AoneSenbongi/VR-GODAN) を参考にしています。
 
+| 英字配列（ダーク） | 記号配列（ライト） |
+| :---: | :---: |
+| ![母音と子音の間にトラックパッドを置いた英字配列](docs/images/letters.png) | ![中央のパッドと上下の補助キーを固定した記号配列](docs/images/symbols.png) |
+
+分割GODAN 0.1.9をスマートフォン幅のChromeで表示した例です。下段の「記号」と「英字」で配列を切り替えます。
+
 ## SWingRDPで使う
 
 1. [SplitGODAN-0.1.9.w2in](./SplitGODAN-0.1.9.w2in) を開き、Download raw file でスマートフォンに保存します。
