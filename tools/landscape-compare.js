@@ -12,7 +12,7 @@ for (const label of ['A 下段', 'B 上下']) {
   };
   chooser.append(option);
 }
-chooser.firstChild.click();
+chooser.lastChild.click();
 
 function placeKeys() {
   if (!document.querySelector('#panel.landscape')) return;

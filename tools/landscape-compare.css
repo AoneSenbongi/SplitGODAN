@@ -4,7 +4,7 @@ main:has(#panel.landscape) {
   --bar: clamp(36px, 12dvh, 48px);
   --upper: 0px;
 }
-main.split:has(#panel.landscape) { --upper: var(--bar); }
+main.split:has(#panel.landscape) { --bar: clamp(34px, 10.5dvh, 42px); --upper: var(--bar); }
 main:has(#panel.landscape) #preview {
   inset: var(--upper) calc(2 * var(--col) + 2px) var(--bar) var(--col);
 }
