@@ -319,9 +319,9 @@ test('local zoom merges factors, retries rate limits and drops cancelled request
   assert.deepEqual(factors, [2, 2, 1.5]);
 });
 
-test('double Shift toggles Caps Lock once per pair without latching Shift', () => {
+test('double Shift enables Caps Lock and one tap clears it without latching Shift', () => {
   const {state, events} = setup();
-  for (const start of [0, 120, 240, 360]) {
+  for (const start of [0, 120, 900]) {
     state.down(1, 'Shift', 0, 0, start);
     state.up(1, 0, 0, start + 40);
     if (start === 120) assert.equal(state.capsLock, true);
@@ -401,4 +401,23 @@ test('zoom strip taps send nothing and fallback slides use Magnifier shortcuts',
   state.up(1, 270, 100);
   assert.deepEqual(events.map(event => event.name),
     ['Win', '拡大', '拡大', 'Win', 'Win', '縮小', '縮小', 'Win']);
+});
+
+test('holding Shift with a letter preserves Caps until a solo tap', () => {
+  const {state, events} = setup();
+  for (const time of [0, 120]) {
+    state.down(1, 'Shift', 0, 0, time);
+    state.up(1, 0, 0, time + 40);
+  }
+  state.down(1, 'Shift', 0, 0);
+  state.down(2, 'a', 0, 0);
+  state.up(2, 0, 0);
+  state.up(1, 0, 0);
+  assert.equal(state.capsLock, true);
+  state.down(1, 'Shift', 0, 0);
+  state.up(1, 0, 0);
+  state.down(2, 'k', 0, 0);
+  state.up(2, 0, 0);
+  assert.deepEqual(events.filter(e => e.down).map(e => e.name),
+    ['CapsLock', 'Shift', 'a', 'CapsLock', 'k']);
 });

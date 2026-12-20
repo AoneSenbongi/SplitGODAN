@@ -204,13 +204,14 @@
           if (buttons.has(target) || this.activeModifiers.delete(target)) this.hold(target, false);
           else {
             const armed = this.armedModifiers.delete(target);
-            if (!armed) this.armedModifiers.add(target);
-            if (touch.soloShift && now - touch.now <= tapDuration) {
-              if (armed && touch.now - this.lastShiftTap <= 350) {
-                this.capsLock = !this.capsLock;
-                this.tap('CapsLock');
-              }
-              this.lastShiftTap = armed ? -Infinity : now;
+            const shiftTap = touch.soloShift && now - touch.now <= tapDuration;
+            if (shiftTap && (this.capsLock || (armed && touch.now - this.lastShiftTap <= 350))) {
+              this.capsLock = !this.capsLock;
+              this.lastShiftTap = -Infinity;
+              this.tap('CapsLock');
+            } else if (!armed) {
+              this.armedModifiers.add(target);
+              if (shiftTap) this.lastShiftTap = now;
             }
           }
         }
