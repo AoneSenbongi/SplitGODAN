@@ -155,7 +155,6 @@ button[data-active] { background: var(--active); }
 
 /* Device orientation comes from W2IN because its pane can be nearly square. */
 #panel.landscape {
-  --side: min(24vw, 200px);
   max-height: none;
   flex: 1;
   grid-template-columns: 32fr 7fr 54fr 7fr;
@@ -179,18 +178,30 @@ button[data-active] { background: var(--active); }
 .landscape .letters button.flick-key { font-size: clamp(11px, 4.7cqh, 19px); }
 .landscape .hint { font-size: clamp(8px, 2.6cqh, 11px); }
 
-/* The standalone preview can place its pointer surface over the test canvas. */
-main:has(#panel.landscape) { position: relative; }
+/* Full-screen standalone test. The connected Host owns a separate pane. */
+.landscape .letters, .landscape .aux { background: var(--stroke); }
+main:has(#panel.landscape) {
+  position: relative;
+  --col: min(9vw, 20dvh);
+  --bar: clamp(36px, 11dvh, 48px);
+}
 main:has(#panel.landscape) #preview {
   position: absolute;
-  inset: 0 min(24vw, 200px);
+  inset: 0 calc(2 * var(--col) + 2px) var(--bar) var(--col);
   pointer-events: none;
 }
 #preview:not([hidden]) + #panel.landscape {
   background: transparent;
-  grid-template-columns: calc(var(--side) - 32px) 29px 1fr calc(var(--side) - 32px) 29px;
-  grid-template-areas: "vowels strip screen consonants zoom" "left left screen right right";
+  grid-template-columns: var(--col) repeat(17,minmax(0,1fr)) calc(2 * var(--col) + 1px);
+  grid-template-rows: minmax(0,1fr) var(--bar);
+  grid-template-areas: none;
 }
-#preview:not([hidden]) + .landscape #pad { display: grid; grid-area: screen; }
+#preview:not([hidden]) + .landscape #vowels { grid-area: 1 / 1 / 3 / 2; }
+#preview:not([hidden]) + .landscape #consonants { grid-area: 1 / -2 / 3 / -1; }
+#preview:not([hidden]) + .landscape #pad { display: grid; grid-area: 1 / 2 / 2 / -2; }
 #preview:not([hidden]) + .landscape #pad button { background: transparent; }
-.landscape .letters, .landscape .aux { background: var(--stroke); }
+#preview:not([hidden]) + .landscape .aux { display: contents; }
+#preview:not([hidden]) + .landscape .aux button { grid-row: 2; font-size: clamp(9px,1.4vw,14px); }
+#preview:not([hidden]) + .landscape #strip,
+#preview:not([hidden]) + .landscape #zoom { display: none; }
+#preview:not([hidden]) + .landscape #top [data-key="Space"] { grid-column: auto; }
