@@ -1,4 +1,4 @@
-/* Standalone layout comparison only */
+/* Standalone landscape test */
 main:has(#panel.landscape) {
   --col: clamp(48px, min(7.5vw, 17dvh), 72px);
   --bar: clamp(34px, 10.5dvh, 42px);
@@ -7,7 +7,7 @@ main:has(#panel.landscape) #preview {
   inset: var(--bar) calc(2 * var(--col) + 2px) var(--bar) var(--col);
 }
 #preview:not([hidden]) + #panel.landscape {
-  grid-template-columns: repeat(17, minmax(0, 1fr));
+  grid-template-columns: repeat(4, 1fr) 4.5fr 4.5fr repeat(4, 1fr);
   grid-template-rows: var(--bar) minmax(0, 1fr) var(--bar);
 }
 #preview:not([hidden]) + .landscape :is(#vowels,#consonants,#pad) {
@@ -21,18 +21,6 @@ main:has(#panel.landscape) #preview {
   grid-column: var(--x) !important;
   grid-row: var(--y);
 }
-h1, .landscape .aux [data-key$="クリック"] { display: none; }
-#compare { display: none; }
-main:has(#panel.landscape) #compare {
-  display: flex;
-  position: absolute;
-  left: 50%;
-  top: 3px;
-  transform: translateX(-50%);
-  gap: 1px;
-  border: 1px solid var(--stroke);
-  border-radius: 7px;
-  overflow: hidden;
-}
-#compare button { font-size: 12px; padding: 7px 12px; }
-#compare [aria-pressed=true] { background: var(--active); }
+h1 { display: none; }
+.landscape .aux [data-key$="クリック"]:not([data-active]) { background: var(--pad); }
+.landscape .aux [data-key="左クリック"] { border-right: 1px solid var(--stroke); }
