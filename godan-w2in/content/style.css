@@ -74,7 +74,7 @@ h1 { position: absolute; margin: .55rem; font-size: .8rem; font-weight: 500; }
 }
 .aux, #middle, .letters, #clicks { display: grid; gap: 1px; min-height: 0; }
 .aux { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-#bottom { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+#bottom { grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(0, 1.18fr); }
 #middle {
   grid-template-columns: minmax(0, 15fr) minmax(0, 8fr) minmax(0, 47fr) minmax(0, 30fr);
 }
