@@ -8,7 +8,7 @@ function placeKeys() {
   });
   place(['Shift', 'Esc', 'Tab', '半/全'], 1, 1);
   place(['↑', '←', '→'], 1, 8);
-  place(['Ctrl', 'Alt', 'Space', '切替', '左クリック', '右クリック', 'Win', '↓', 'Enter', 'Backspace'], 3, 1);
+  place(['Ctrl', 'Alt', 'Space', '切替', '左クリック', '右クリック', '↓', 'Win', 'Backspace', 'Enter'], 3, 1);
   for (const name of ['左クリック', '右クリック']) {
     keys.get(name).textContent = '';
   }
