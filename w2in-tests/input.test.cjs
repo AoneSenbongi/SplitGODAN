@@ -376,3 +376,29 @@ test('held flicks repeat the selected digit and stop on cancel', t => {
   t.mock.timers.tick(500);
   assert.deepEqual(events.filter(e => e.down).map(e => e.name), ['8', '8']);
 });
+
+test('zoom strip follows vertical travel outside the strip until cancellation', () => {
+  const {state, events} = setup();
+  const factors = [];
+  state.display = {zoom: factor => factors.push(factor), cancel() {}};
+  state.down(1, 'ズーム', 270, 150);
+  state.move(move(1, 120, 30));
+  state.move(move(1, 300, 150));
+  state.cancel('pointercancel');
+  state.move(move(1, 300, 30));
+  assert.deepEqual(factors, [2, 0.5]);
+  assert.deepEqual(events, [{type: 'cancel', reason: 'pointercancel'}]);
+});
+
+test('zoom strip taps send nothing and fallback slides use Magnifier shortcuts', () => {
+  const {state, events} = setup();
+  state.down(1, 'ズーム', 270, 100);
+  state.up(1, 270, 100);
+  assert.deepEqual(events, []);
+  state.down(1, 'ズーム', 270, 100);
+  state.move(move(1, 270, 50));
+  state.move(move(1, 270, 100));
+  state.up(1, 270, 100);
+  assert.deepEqual(events.map(event => event.name),
+    ['Win', '拡大', '拡大', 'Win', 'Win', '縮小', '縮小', 'Win']);
+});

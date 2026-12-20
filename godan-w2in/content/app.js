@@ -26,7 +26,7 @@
     const control = document.createElement('button');
     control.type = 'button';
     control.dataset.key = name;
-    control.textContent = label;
+    control.textContent = label.length === 1 ? label.toUpperCase() : label;
     const hints = state.hints(name);
     if (hints.some(Boolean)) {
       control.classList.add('flick-key');
@@ -35,7 +35,7 @@
         if (!value) return;
         const hint = document.createElement('span');
         hint.className = ['hint up', 'hint left', 'hint right', 'hint down'][index];
-        hint.textContent = value;
+        hint.textContent = value.toUpperCase();
         hint.setAttribute('aria-hidden', 'true');
         control.append(hint);
         description.push(['上', '左', '右', '下'][index] + ' ' + value);
@@ -215,7 +215,7 @@
     flush();
     panel.setPointerCapture(event.pointerId);
     captures.add(event.pointerId);
-    if (target === 'パッド' && !state.pair && state.display) {
+    if ((target === 'パッド' || target === 'ズーム') && !state.pair && state.display) {
       state.display.sync().catch(error => console.warn('SWingAPI', error.code));
     }
     state.down(event.pointerId, target, event.clientX, event.clientY);
@@ -285,6 +285,7 @@
   document.querySelector('#top').append(...['Shift', 'Esc', 'Tab', 'Alt', '半/全', 'Ctrl', 'Backspace']
     .map(name => button(name, name === 'Backspace' ? '⌫' : name)));
   document.querySelector('#bottom').append(...['Space', '←', '↑', '切替', '↓', '→', 'Win', 'Enter'].map(name => button(name)));
+  document.querySelector('#zoom').append(button('ズーム', ''));
   document.querySelector('#strip').append(button('スクロール', '↕'));
   document.querySelector('#pad').append(button('パッド', ''));
   document.querySelector('#clicks').append(button('左クリック', ''), button('右クリック', ''));

@@ -36,6 +36,7 @@
   const zoomHints = ['＋', '×', '', '−'];
   const pad = 'パッド';
   const strip = 'スクロール';
+  const zoomBar = 'ズーム';
   const tapTravel = 7;
   const tapDuration = 300;
   const pixelStep = value => Math.max(-255, Math.min(255, Math.trunc(value)));
@@ -85,7 +86,7 @@
       const mouseHeld = [...buttons.keys()].some(button => this.held(button));
       const touch = {
         target, x, y, startX: x, startY: y, now,
-        canClick: target === pad && !mouseHeld && !this.held(pad) && !this.held(strip),
+        canClick: target === pad && !mouseHeld && !this.held(pad) && !this.held(strip) && !this.held(zoomBar),
         soloShift: target === 'Shift' && !this.touches.size,
         symbol: this.layer === 1 && symbols.includes(target)
       };
@@ -101,15 +102,15 @@
         };
         touch.repeatTimer = setTimeout(repeat, 450);
       }
-      if (!touch.canClick && (target === pad || target === strip || buttons.has(target))) {
+      if (!touch.canClick && (target === pad || target === strip || target === zoomBar || buttons.has(target))) {
         for (const pointer of this.touches.values()) {
           if (pointer.target === pad) pointer.canClick = false;
         }
       }
-      if (target === pad || target === strip) {
+      if (target === pad || target === strip || target === zoomBar) {
         this.resetMotion();
         const padTouches = [...this.touches.values()].filter(pointer => pointer.target === pad);
-        if (padTouches.length === 2 && !this.held(strip)) {
+        if (padTouches.length === 2 && !this.held(strip) && !this.held(zoomBar)) {
           const [a, b] = padTouches;
           const span = Math.hypot(a.x - b.x, a.y - b.y);
           this.pair = {span, baseline: span, centerX: (a.x + b.x) / 2, centerY: (a.y + b.y) / 2, mode: ''};
@@ -136,6 +137,16 @@
           padX += point.x - touch.x;
           padY += point.y - touch.y;
           padTouches.push(touch);
+        }
+        if (touch.target === zoomBar) {
+          const dy = touch.startY - point.y;
+          if (this.display) {
+            if (dy) this.display.zoom(2 ** (dy / 120));
+            touch.startY = point.y;
+          } else if (Math.abs(dy) >= 48) {
+            this.sendZoom(dy > 0 ? '拡大' : '縮小');
+            touch.startY = point.y;
+          }
         }
         if (touch.target === strip) {
           stripY += point.y - touch.y;
@@ -180,7 +191,7 @@
       clearTimeout(touch.repeatTimer);
       this.touches.delete(id);
       let {target} = touch;
-      if (target === pad || target === strip) {
+      if (target === pad || target === strip || target === zoomBar) {
         this.resetMotion();
         if (touch.canClick && now - touch.now <= tapDuration &&
             Math.hypot(x - touch.startX, y - touch.startY) <= tapTravel) {

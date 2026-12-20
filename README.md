@@ -6,11 +6,11 @@
 | :---: | :---: |
 | ![母音と子音の間にトラックパッドを置いた英字配列](docs/images/letters.png) | ![中央のパッドと上下の補助キーを固定した記号配列](docs/images/symbols.png) |
 
-分割GODAN 0.1.13をスマートフォン幅のChromeで表示した例です。下段の「記号」と「英字」で配列を切り替えます。
+分割GODAN 0.1.14をスマートフォン幅のChromeで表示した例です。英字の表示は大文字です。入力時の大小はShiftとCaps Lockで切り替えます。下段の「記号」と「英字」で配列を切り替えます。
 
 ## SWingRDPで使う
 
-1. [SplitGODAN-0.1.13-signed.w2in](./SplitGODAN-0.1.13-signed.w2in) を開き、Download raw file でスマートフォンに保存します。
+1. [SplitGODAN-0.1.14-signed.w2in](./SplitGODAN-0.1.14-signed.w2in) を開き、Download raw file でスマートフォンに保存します。
 2. [SWingRDP](https://github.com/KAKURITU-P/SWingRDP) のInput管理からファイルを追加します。Ed25519で署名した試作版です。キーボード、ポインター、スクロール、テキスト入力の権限を確認し、分割GODANを選びます。
 3. SWingRDP 1.3.0-beta.4で端末側のズームを使う場合は、Input詳細の「SWingRDP独自拡張の権限」で表示の拡大・移動を承認します。更新時には再承認が必要です。
 
@@ -28,6 +28,7 @@
 | パッドを指1本で操作 | 移動でカーソル操作、タップで左クリック |
 | パッド下の左右ボタン | 左右クリック。押したまま別の指でドラッグ可能 |
 | パッド左の帯 | 縦スクロール |
+| パッド右のズームバー | 上に滑らせて拡大、下に滑らせて縮小。バーから指がはみ出しても離すまで操作できます |
 | パッドでピンチ | 拡大・縮小 |
 | 2本指ドラッグ | 通常時は縦スクロール、拡大中は表示範囲を移動 |
 | Win | タップでWindowsキー。上で拡大、下で縮小、左で全体表示に復帰 |
@@ -38,11 +39,11 @@
 
 署名鍵のSHA-256指紋は `4a3914c6a3b47805b4ff411b0a3bd1b15aa3d49c406f41e07b58c10ff242f039` です。SWingRDP 1.3.0-beta.4のPackageReaderで署名を検証しました。
 
-[未署名版](./SplitGODAN-0.1.13.w2in)と署名版では、Runtimeが識別する発行元が変わります。移行時には権限の再承認が必要になる場合があります。SWingRDP 1.3.1では、署名版の導入後も未署名版0.1.9が選択されていました。接続画面のInput欄で「0.1.13 · 署名済み」を選んでください。下記のビルド手順では未署名版を生成します。
+[未署名版](./SplitGODAN-0.1.14.w2in)と署名版では、Runtimeが識別する発行元が変わります。移行時には権限の再承認が必要になる場合があります。SWingRDP 1.3.1では、署名版の導入後も未署名版0.1.9が選択されていました。接続画面のInput欄で「0.1.14 · 署名済み」を選んでください。下記のビルド手順では未署名版を生成します。
 
 ## 検証状況
 
-0.1.13でEnterの幅を約15%広げました。0.1.12で長押しによる連続入力を追加しました。0.1.11でShiftのダブルタップに対応しました。0.1.10でWの左にSpaceを追加しました。0.1.9からSWingRDPの実験的な表示制御APIに対応しました。自動テストと模擬接続でのSDK呼び出しを確認済みです。Android実機で署名版0.1.13の導入と選択、必須4権限とローカルズーム権限の承認を確認しました。0.1.13での実RDP操作は未検証です。
+0.1.13でEnterの幅を約15%広げました。0.1.12で長押しによる連続入力を追加しました。0.1.11でShiftのダブルタップに対応しました。0.1.10でWの左にSpaceを追加しました。0.1.9からSWingRDPの実験的な表示制御APIに対応しました。自動テストと模擬接続でのSDK呼び出しを確認済みです。Android実機で署名版0.1.13の導入と選択、必須4権限とローカルズーム権限の承認を確認しました。0.1.14の実機操作は未検証です。
 
 旧版0.1.8ではSWingRDP 1.2.1の実RDP接続でWindows拡大鏡の表示範囲を左右に移動できました。[W2INの第三者Input動作報告](https://github.com/KAKURITU-P/W2In/blob/main/docs/33-third-party-execution-reports.md)にはGodanの実行例が記載されています。W2IN規格への適合性試験は未実施です。
 
@@ -54,7 +55,7 @@ Node.js、Python 3、Gitを使います。リポジトリのルートで実行�
 node --test w2in-tests/input.test.cjs
 git clone https://github.com/KAKURITU-P/W2In-Pads.git ../W2In-Pads
 git -C ../W2In-Pads checkout b9c3c50c130c3ed85272f8f232cc2a036b936f90
-python ../W2In-Pads/tools/build_w2in.py godan-w2in SplitGODAN-0.1.13.w2in
+python ../W2In-Pads/tools/build_w2in.py godan-w2in SplitGODAN-0.1.14.w2in
 ~~~
 
 ## ライセンス
