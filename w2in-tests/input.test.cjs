@@ -348,3 +348,31 @@ test('slow Shift taps, intervening keys and cancellation do not toggle Caps Lock
   assert.equal(events.some(event => event.name === 'CapsLock'), false);
   assert.equal(state.armedModifiers.has('Shift'), true);
 });
+
+test('long press repeats letters and editing keys without a trailing tap', t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  for (const name of ['a', 'Backspace', 'Space', '→']) {
+    const {state, events} = setup();
+    state.down(1, name, 0, 0);
+    t.mock.timers.tick(449);
+    assert.equal(events.length, 0);
+    t.mock.timers.tick(1);
+    t.mock.timers.tick(70);
+    state.up(1, 0, 0);
+    t.mock.timers.tick(500);
+    assert.deepEqual(events.map(e => [e.name, e.down]),
+      [[name, true], [name, false], [name, true], [name, false]]);
+  }
+});
+
+test('held flicks repeat the selected digit and stop on cancel', t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const {state, events} = setup();
+  state.down(1, 'k', 0, 0);
+  state.move(move(1, 0, 25));
+  t.mock.timers.tick(450);
+  t.mock.timers.tick(70);
+  state.cancel('blur');
+  t.mock.timers.tick(500);
+  assert.deepEqual(events.filter(e => e.down).map(e => e.name), ['8', '8']);
+});

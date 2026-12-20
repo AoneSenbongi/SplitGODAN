@@ -91,6 +91,16 @@
       };
       for (const other of this.touches.values()) other.soloShift = false;
       this.touches.set(id, touch);
+      if (touch.symbol || letters.includes(target) || ['Backspace', '←', '↑', '↓', '→'].includes(target)) {
+        const repeat = () => {
+          if (this.touches.get(id) !== touch) return;
+          touch.repeated = true;
+          touch.repeatTimer = setTimeout(repeat, 70);
+          this.commitKey(touch, touch.direction);
+          this.changed();
+        };
+        touch.repeatTimer = setTimeout(repeat, 450);
+      }
       if (!touch.canClick && (target === pad || target === strip || buttons.has(target))) {
         for (const pointer of this.touches.values()) {
           if (pointer.target === pad) pointer.canClick = false;
@@ -167,6 +177,7 @@
     up(id, x, y, now = performance.now()) {
       const touch = this.touches.get(id);
       if (!touch) return;
+      clearTimeout(touch.repeatTimer);
       this.touches.delete(id);
       let {target} = touch;
       if (target === pad || target === strip) {
@@ -206,25 +217,31 @@
           this.changed();
           return;
         }
-        if (!touch.symbol) target = flicks[target]?.[direction] || target;
-        this.activateHeldModifiers();
-        const oneShot = [];
-        if (!touch.symbol && codes.has(target)) {
-          for (const modifier of this.armedModifiers) {
-            if (this.activeModifiers.has(modifier)) continue;
-            this.hold(modifier, true);
-            oneShot.push(modifier);
-          }
-        }
-        this.armedModifiers.clear();
-        if (touch.symbol) this.send({type: 'text', text: target});
-        else this.tap(target);
-        for (const modifier of oneShot.reverse()) this.hold(modifier, false);
+        if (!touch.repeated) this.commitKey(touch, direction);
       }
       this.changed();
     }
 
+    commitKey(touch, direction) {
+      let target = touch.target;
+      if (!touch.symbol) target = flicks[target]?.[direction] || target;
+      this.activateHeldModifiers();
+      const oneShot = [];
+      if (!touch.symbol && codes.has(target)) {
+        for (const modifier of this.armedModifiers) {
+          if (this.activeModifiers.has(modifier)) continue;
+          this.hold(modifier, true);
+          oneShot.push(modifier);
+        }
+      }
+      this.armedModifiers.clear();
+      if (touch.symbol) this.send({type: 'text', text: target});
+      else this.tap(target);
+      for (const modifier of oneShot.reverse()) this.hold(modifier, false);
+    }
+
     cancel(reason, release = true) {
+      for (const touch of this.touches.values()) clearTimeout(touch.repeatTimer);
       this.lastShiftTap = -Infinity;
       this.display?.cancel();
       if (!this.touches.size && !this.armedModifiers.size) return;
