@@ -2,9 +2,9 @@
   "specVersion": "0.1",
   "id": "dev.splitgodan.trackpad",
   "name": "分割GODAN",
-  "version": "0.1.19",
+  "version": "0.1.20",
   "entry": "content/index.html",
-  "description": "母音と子音の間にトラックパッドを置いた縦持ち用の分割GODAN。",
+  "description": "母音と子音の間にトラックパッドを置いた縦横対応の分割GODAN。",
   "protocol": { "min": 1, "max": 1 },
   "permissions": {
     "required": [

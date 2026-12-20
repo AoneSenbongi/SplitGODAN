@@ -281,9 +281,9 @@
   const clicks = document.querySelector('#clicks');
   const portraitTop = ['Shift', 'Esc', 'Tab', 'Alt', '半/全', 'Ctrl', 'Backspace'];
   const portraitBottom = ['Space', '←', '↑', '切替', '↓', '→', 'Win', 'Enter'];
-  const leftKeys = ['Esc', 'Tab', '半/全', 'Shift', 'Ctrl', 'Alt', 'Space', '切替'];
-  const rightKeys = ['Win', '↑', 'Backspace', '←', '↓', '→', '左クリック', '右クリック', 'Enter'];
-  const labels = {Backspace: '⌫', 左クリック: '左', 右クリック: '右'};
+  const landscapeTop = ['Shift', 'Esc', 'Tab', '半/全', '↑', '←', '→'];
+  const landscapeBottom = ['Ctrl', 'Alt', 'Space', '切替', '左クリック', '右クリック', '↓', 'Win', 'Backspace', 'Enter'];
+  const labels = {Backspace: '⌫', 左クリック: '', 右クリック: ''};
 
   function layout(viewport) {
     const landscape = viewport.orientation === 'landscape';
@@ -291,8 +291,8 @@
     if (top.childElementCount) cancel('画面回転');
     panel.classList.toggle('landscape', landscape);
     const make = name => button(name, labels[name] ?? name);
-    top.replaceChildren(...(landscape ? leftKeys : portraitTop).map(make));
-    bottom.replaceChildren(...(landscape ? rightKeys : portraitBottom).map(make));
+    top.replaceChildren(...(landscape ? landscapeTop : portraitTop).map(make));
+    bottom.replaceChildren(...(landscape ? landscapeBottom : portraitBottom).map(make));
     clicks.replaceChildren();
     if (!landscape) clicks.append(button('左クリック', ''), button('右クリック', ''));
     panel.querySelector('[data-key="切替"]').textContent = state.layer ? '英字' : '記号';
