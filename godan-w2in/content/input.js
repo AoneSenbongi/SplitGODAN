@@ -4,7 +4,7 @@
   const buttons = new Map([['左クリック', 'left'], ['右クリック', 'right']]);
   const modifiers = new Set(['Ctrl', 'Shift', 'Alt']);
   const codes = new Map(Object.entries({
-    Esc: 1, Backspace: 14, Tab: 15, Enter: 28, Ctrl: 29, Shift: 42, Alt: 56,
+    Esc: 1, Backspace: 14, Tab: 15, Enter: 28, Ctrl: 29, Shift: 42, CapsLock: 58, Alt: 56,
     Space: 57, Win: 91, '拡大': 78, '縮小': 74, '半/全': 41, '←': 75, '↑': 72, '↓': 80, '→': 77
   }));
   const scanRows = ['1234567890-=', 'qwertyuiop[]', "asdfghjkl;'", 'zxcvbnm,./'];
@@ -50,6 +50,8 @@
       this.armedModifiers = new Set();
       this.activeModifiers = new Set();
       this.magnifier = false;
+      this.capsLock = false;
+      this.lastShiftTap = -Infinity;
       this.resetMotion();
     }
 
@@ -78,13 +80,16 @@
 
     down(id, target, x, y, now = performance.now()) {
       if (!target || this.touches.has(id)) return;
+      if (target !== 'Shift' || this.touches.size) this.lastShiftTap = -Infinity;
       const first = !this.held(target);
       const mouseHeld = [...buttons.keys()].some(button => this.held(button));
       const touch = {
         target, x, y, startX: x, startY: y, now,
         canClick: target === pad && !mouseHeld && !this.held(pad) && !this.held(strip),
+        soloShift: target === 'Shift' && !this.touches.size,
         symbol: this.layer === 1 && symbols.includes(target)
       };
+      for (const other of this.touches.values()) other.soloShift = false;
       this.touches.set(id, touch);
       if (!touch.canClick && (target === pad || target === strip || buttons.has(target))) {
         for (const pointer of this.touches.values()) {
@@ -175,7 +180,17 @@
       } else if (buttons.has(target) || modifiers.has(target)) {
         if (!this.held(target)) {
           if (buttons.has(target) || this.activeModifiers.delete(target)) this.hold(target, false);
-          else if (!this.armedModifiers.delete(target)) this.armedModifiers.add(target);
+          else {
+            const armed = this.armedModifiers.delete(target);
+            if (!armed) this.armedModifiers.add(target);
+            if (touch.soloShift && now - touch.now <= tapDuration) {
+              if (armed && touch.now - this.lastShiftTap <= 350) {
+                this.capsLock = !this.capsLock;
+                this.tap('CapsLock');
+              }
+              this.lastShiftTap = armed ? -Infinity : now;
+            }
+          }
         }
       } else if (target === '切替') {
         this.layer = 1 - this.layer;
@@ -210,6 +225,7 @@
     }
 
     cancel(reason, release = true) {
+      this.lastShiftTap = -Infinity;
       this.display?.cancel();
       if (!this.touches.size && !this.armedModifiers.size) return;
       const held = new Set([...this.touches.values()].map(touch => touch.target));

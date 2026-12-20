@@ -318,3 +318,33 @@ test('local zoom merges factors, retries rate limits and drops cancelled request
   await new Promise(resolve => setTimeout(resolve, 60));
   assert.deepEqual(factors, [2, 2, 1.5]);
 });
+
+test('double Shift toggles Caps Lock once per pair without latching Shift', () => {
+  const {state, events} = setup();
+  for (const start of [0, 120, 240, 360]) {
+    state.down(1, 'Shift', 0, 0, start);
+    state.up(1, 0, 0, start + 40);
+    if (start === 120) assert.equal(state.capsLock, true);
+  }
+  assert.equal(state.capsLock, false);
+  assert.equal(state.armedModifiers.size, 0);
+  assert.deepEqual(events, [true, false, true, false].map(down => key('CapsLock', 58, down)));
+});
+
+test('slow Shift taps, intervening keys and cancellation do not toggle Caps Lock', () => {
+  const {state, events} = setup();
+  function tap(name, time) {
+    state.down(1, name, 0, 0, time);
+    state.up(1, 0, 0, time + 40);
+  }
+  tap('Shift', 0);
+  tap('Shift', 500);
+  tap('Shift', 600);
+  tap('Ctrl', 700);
+  tap('Shift', 800);
+  tap('Shift', 900);
+  state.cancel('cancel');
+  tap('Shift', 1000);
+  assert.equal(events.some(event => event.name === 'CapsLock'), false);
+  assert.equal(state.armedModifiers.has('Shift'), true);
+});

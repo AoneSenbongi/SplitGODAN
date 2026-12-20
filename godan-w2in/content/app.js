@@ -57,7 +57,9 @@
     }
     for (const control of panel.querySelectorAll('[data-key]')) {
       const modifier = ['Shift', 'Ctrl', 'Alt'].includes(control.dataset.key);
-      const armed = state.armedModifiers.has(control.dataset.key);
+      const caps = control.dataset.key === 'Shift' && state.capsLock;
+      if (control.dataset.key === 'Shift') control.textContent = caps ? 'Caps' : 'Shift';
+      const armed = state.armedModifiers.has(control.dataset.key) || caps;
       control.toggleAttribute('data-active', state.held(control.dataset.key) || armed);
       if (modifier) control.setAttribute('aria-pressed', String(armed));
       if (control.classList.contains('flick-key')) {
@@ -138,7 +140,7 @@
       buffer = '';
       caret = 0;
     } else if (name === 'Space') edit(' ');
-    else if (/^[a-z0-9.,/?;=\[\]-]$/.test(name)) edit(heldMods.has('Shift') ? name.toUpperCase() : name);
+    else if (/^[a-z0-9.,/?;=\[\]-]$/.test(name)) edit(heldMods.has('Shift') !== state.capsLock ? name.toUpperCase() : name);
   }
 
   function edit(text) {
@@ -251,6 +253,8 @@
     if (active === connected) return;
     cancel('接続切替', !connected);
     connected = active;
+    state.capsLock = false;
+    updateKeys();
     preview.hidden = active;
     if (!active) draw();
     configureDisplay(active);
