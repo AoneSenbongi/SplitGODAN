@@ -1,0 +1,43 @@
+/* Standalone layout comparison only */
+main:has(#panel.landscape) {
+  --col: clamp(48px, min(7.5vw, 17dvh), 72px);
+  --bar: clamp(36px, 12dvh, 48px);
+  --upper: 0px;
+}
+main.split:has(#panel.landscape) { --upper: var(--bar); }
+main:has(#panel.landscape) #preview {
+  inset: var(--upper) calc(2 * var(--col) + 2px) var(--bar) var(--col);
+}
+#preview:not([hidden]) + #panel.landscape {
+  grid-template-columns: repeat(17, minmax(0, 1fr));
+  grid-template-rows: var(--upper) minmax(0, 1fr) var(--bar);
+}
+#preview:not([hidden]) + .landscape :is(#vowels,#consonants,#pad) {
+  grid-area: 2 / 1 / 3 / -1;
+}
+.landscape #vowels { width: var(--col); }
+.landscape #consonants { width: calc(2 * var(--col) + 1px); justify-self: end; }
+.landscape #pad { margin-inline: calc(var(--col) + 1px) calc(2 * var(--col) + 2px); }
+#preview:not([hidden]) + .landscape .aux button {
+  grid-row: 3;
+  font-size: clamp(10px, 1.55vw, 15px);
+}
+main.split #preview:not([hidden]) + .landscape .aux button {
+  grid-column: var(--x) !important;
+  grid-row: var(--y);
+}
+h1 { display: none; }
+#compare { display: none; }
+main:has(#panel.landscape) #compare {
+  display: flex;
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  transform: translateX(-50%);
+  gap: 1px;
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+  overflow: hidden;
+}
+#compare button { font-size: 12px; padding: 7px 12px; }
+#compare [aria-pressed=true] { background: var(--active); }
