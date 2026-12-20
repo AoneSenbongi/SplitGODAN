@@ -2,27 +2,32 @@ const main = document.querySelector('main');
 const chooser = document.createElement('div');
 chooser.id = 'compare';
 main.append(chooser);
-for (const label of ['A 下段', 'B 上下']) {
-  const option = document.createElement('button');
-  option.textContent = label;
-  option.onclick = () => {
-    const split = label.startsWith('B');
-    main.classList.toggle('split', split);
-    for (const item of chooser.children) item.setAttribute('aria-pressed', item === option);
-  };
-  chooser.append(option);
-}
-chooser.lastChild.click();
+let arrowsBelow = false;
 
 function placeKeys() {
   if (!document.querySelector('#panel.landscape')) return;
-  const keys = [...document.querySelectorAll('.aux button')];
-  const slots = [1, 2, 3, 4, 1, 2, 3, 4, 13, 15, 14, 14, 16, 17, 15, 16, 17];
-  const upper = ['Esc', 'Tab', '半/全', 'Shift', '←', '↑', '↓', '→'];
-  keys.forEach((key, i) => {
-    key.style.setProperty('--x', slots[i]);
-    key.style.setProperty('--y', upper.includes(key.dataset.key) ? 1 : 3);
+  const keys = new Map([...document.querySelectorAll('.aux button')].map(key => [key.dataset.key, key]));
+  const place = (names, row, start) => names.forEach((name, i) => {
+    const key = keys.get(name);
+    key.style.setProperty('--x', start + i);
+    key.style.setProperty('--y', row);
   });
+  place(['Shift', 'Esc', 'Tab', '半/全'], 1, 1);
+  place(['Ctrl', 'Alt', 'Space', '切替'], 3, 1);
+  place(['←', '→'], 1, 16);
+  place(['Win', 'Enter', 'Backspace'], 3, 15);
+  place(['↑', '↓'], arrowsBelow ? 3 : 1, arrowsBelow ? 13 : 14);
+}
+
+for (const label of ['↑↓ 上段', '↑↓ 下段']) {
+  const option = document.createElement('button');
+  option.textContent = label;
+  option.onclick = () => {
+    arrowsBelow = option === chooser.lastChild;
+    for (const item of chooser.children) item.setAttribute('aria-pressed', item === option);
+    placeKeys();
+  };
+  chooser.append(option);
 }
 new MutationObserver(placeKeys).observe(document.querySelector('#bottom'), {childList: true});
-placeKeys();
+chooser.firstChild.click();
