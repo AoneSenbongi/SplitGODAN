@@ -152,3 +152,45 @@ button[data-active] { background: var(--active); }
 }
 #clicks button { background: var(--pad); }
 #clicks button[data-active] { background: var(--active); }
+
+/* Device orientation comes from W2IN because its pane can be nearly square. */
+#panel.landscape {
+  --side: min(24vw, 200px);
+  max-height: none;
+  flex: 1;
+  grid-template-columns: 32fr 7fr 54fr 7fr;
+  grid-template-rows: minmax(0, 1fr) min(126px, 36%);
+  grid-template-areas: "vowels strip consonants zoom" "left left right right";
+}
+.landscape #middle, .landscape #trackpad { display: contents; }
+.landscape #pad, .landscape #clicks { display: none; }
+.landscape #vowels { grid-area: vowels; }
+.landscape #strip { grid-area: strip; }
+.landscape #consonants { grid-area: consonants; }
+.landscape #zoom { grid-area: zoom; }
+.landscape #top { grid-area: left; }
+.landscape #bottom { grid-area: right; }
+.landscape #top, .landscape #bottom {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+.landscape #top [data-key="Space"] { grid-column: span 2; }
+.landscape .aux button { font-size: clamp(10px, 3.4cqh, 14px); }
+.landscape .letters button.flick-key { font-size: clamp(11px, 4.7cqh, 19px); }
+.landscape .hint { font-size: clamp(8px, 2.6cqh, 11px); }
+
+/* The standalone preview can place its pointer surface over the test canvas. */
+main:has(#panel.landscape) { position: relative; }
+main:has(#panel.landscape) #preview {
+  position: absolute;
+  inset: 0 min(24vw, 200px);
+  pointer-events: none;
+}
+#preview:not([hidden]) + #panel.landscape {
+  background: transparent;
+  grid-template-columns: calc(var(--side) - 32px) 29px 1fr calc(var(--side) - 32px) 29px;
+  grid-template-areas: "vowels strip screen consonants zoom" "left left screen right right";
+}
+#preview:not([hidden]) + .landscape #pad { display: grid; grid-area: screen; }
+#preview:not([hidden]) + .landscape #pad button { background: transparent; }
+.landscape .letters, .landscape .aux { background: var(--stroke); }

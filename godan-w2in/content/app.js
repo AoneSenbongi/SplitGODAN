@@ -276,19 +276,49 @@
     }
   }
 
+  const top = document.querySelector('#top');
+  const bottom = document.querySelector('#bottom');
+  const clicks = document.querySelector('#clicks');
+  const portraitTop = ['Shift', 'Esc', 'Tab', 'Alt', '半/全', 'Ctrl', 'Backspace'];
+  const portraitBottom = ['Space', '←', '↑', '切替', '↓', '→', 'Win', 'Enter'];
+  const leftKeys = ['Esc', 'Tab', '半/全', 'Shift', 'Ctrl', 'Alt', 'Space', '切替'];
+  const rightKeys = ['Win', '↑', 'Backspace', '←', '↓', '→', '左クリック', '右クリック', 'Enter'];
+  const labels = {Backspace: '⌫', 左クリック: '左', 右クリック: '右'};
+
+  function layout(viewport) {
+    const landscape = viewport.orientation === 'landscape';
+    if (top.childElementCount && panel.classList.contains('landscape') === landscape) return;
+    if (top.childElementCount) cancel('画面回転');
+    panel.classList.toggle('landscape', landscape);
+    const make = name => button(name, labels[name] ?? name);
+    top.replaceChildren(...(landscape ? leftKeys : portraitTop).map(make));
+    bottom.replaceChildren(...(landscape ? rightKeys : portraitBottom).map(make));
+    clicks.replaceChildren();
+    if (!landscape) clicks.append(button('左クリック', ''), button('右クリック', ''));
+    panel.querySelector('[data-key="切替"]').textContent = state.layer ? '英字' : '記号';
+    updateKeys();
+  }
+
   if (sdk?.__sdk) {
-    sdk.on('ready', event => transport(event.transport.state));
+    sdk.on('ready', event => {
+      if (event.viewport) layout(event.viewport);
+      transport(event.transport.state);
+    });
+    sdk.on('viewport', layout);
     sdk.on('transport', event => transport(event.state));
     sdk.on('released', event => cancel(event.reason, false));
   }
 
-  document.querySelector('#top').append(...['Shift', 'Esc', 'Tab', 'Alt', '半/全', 'Ctrl', 'Backspace']
-    .map(name => button(name, name === 'Backspace' ? '⌫' : name)));
-  document.querySelector('#bottom').append(...['Space', '←', '↑', '切替', '↓', '→', 'Win', 'Enter'].map(name => button(name)));
   document.querySelector('#zoom').append(button('ズーム', ''));
   document.querySelector('#strip').append(button('スクロール', '↕'));
   document.querySelector('#pad').append(button('パッド', ''));
-  document.querySelector('#clicks').append(button('左クリック', ''), button('右クリック', ''));
-  updateKeys();
+  if (sdk?.__sdk) {
+    layout(sdk.viewport ?? {orientation: 'portrait'});
+  } else {
+    const media = matchMedia('(orientation: landscape)');
+    const resize = () => layout({orientation: media.matches ? 'landscape' : 'portrait'});
+    media.addEventListener('change', resize);
+    resize();
+  }
   new ResizeObserver(draw).observe(canvas);
 })();
