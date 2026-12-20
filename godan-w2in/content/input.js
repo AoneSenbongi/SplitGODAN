@@ -30,10 +30,8 @@
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return -1;
     return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 0 : 3);
   }
-  const zoomActions = ['拡大', '拡大鏡を閉じる', '', '縮小'];
   const pinchSlop = 8;
   const pinchStep = 24;
-  const zoomHints = ['＋', '×', '', '−'];
   const pad = 'パッド';
   const strip = 'スクロール';
   const zoomBar = 'ズーム';
@@ -50,7 +48,7 @@
       this.page = 0;
       this.armedModifiers = new Set();
       this.activeModifiers = new Set();
-      this.magnifier = false;
+      this.magnifierSteps = 0;
       this.capsLock = false;
       this.lastShiftTap = -Infinity;
       this.resetMotion();
@@ -63,7 +61,7 @@
     }
 
     hints(target) {
-      return target === 'Win' ? zoomHints : this.layer === 0 ? flicks[target] ?? [] : [];
+      return this.layer === 0 ? flicks[target] ?? [] : [];
     }
 
     directionFor(target) {
@@ -152,7 +150,7 @@
           stripY += point.y - touch.y;
           strips++;
         }
-        if (!touch.symbol && (touch.target === 'Win' || flicks[touch.target])) {
+        if (!touch.symbol && flicks[touch.target]) {
           const direction = flickDirection(point.x - touch.startX, point.y - touch.startY);
           if (direction !== touch.direction) {
             touch.direction = direction;
@@ -223,12 +221,6 @@
       } else {
         const dx = x - touch.startX, dy = y - touch.startY;
         const direction = flickDirection(dx, dy);
-        const zoom = target === 'Win' ? zoomActions[direction] : '';
-        if (zoom) {
-          this.sendZoom(zoom === '拡大鏡を閉じる' ? 'Esc' : zoom);
-          this.changed();
-          return;
-        }
         if (!touch.repeated) this.commitKey(touch, direction);
       }
       this.changed();
@@ -293,7 +285,7 @@
       if (!pair.mode) {
         if (Math.abs(spread) >= pinchSlop && Math.abs(spread) > drift * 1.25) {
           pair.mode = 'zoom';
-        } else if ((this.display ? this.display.scale > 1 : this.magnifier) && drift >= pinchSlop) {
+        } else if ((this.display ? this.display.scale > 1 : this.magnifierSteps > 0) && drift >= pinchSlop) {
           pair.mode = 'pan';
         } else if (Math.abs(driftY) >= pinchSlop) {
           pair.mode = 'scroll';
@@ -339,13 +331,8 @@
     }
 
     sendZoom(key) {
-      if (this.display) {
-        if (key === 'Esc') this.display.reset();
-        else this.display.zoom(key === '拡大' ? 1.25 : 0.8);
-        return;
-      }
-      if (key === '拡大') this.magnifier = true;
-      else if (key === 'Esc') this.magnifier = false;
+      if (key === '拡大') this.magnifierSteps++;
+      else if (this.magnifierSteps > 0) this.magnifierSteps--;
       this.armedModifiers.clear();
       this.key('Win', true);
       this.tap(key);

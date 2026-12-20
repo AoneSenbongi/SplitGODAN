@@ -17,6 +17,7 @@ globalThis.LocalDisplay = class LocalDisplay {
 
   zoom(factor) {
     const scale = Math.min(5, Math.max(1, this.scale * factor));
+    if (scale === 1 && this.scale > 1) return this.reset();
     this.enqueue('zoomBy', scale / this.scale);
     this.scale = scale;
   }

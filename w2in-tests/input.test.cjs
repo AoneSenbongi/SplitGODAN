@@ -211,13 +211,13 @@ test('Windows key sends scan code 91 from the auxiliary row', () => {
   assert.deepEqual(events, [key('Win', 91, true), key('Win', 91, false)]);
 });
 
-test('Win flicks send the Magnifier zoom and exit shortcuts', () => {
-  for (const [dx, dy, name, scan] of [[0, -20, '拡大', 78], [0, 20, '縮小', 74], [-20, 0, 'Esc', 1]]) {
+test('Win has no flick hints or zoom shortcuts', () => {
+  for (const [x, y] of [[0, -20], [0, 20], [-20, 0]]) {
     const {state, events} = setup();
+    assert.deepEqual(state.hints('Win'), []);
     state.down(1, 'Win', 0, 0);
-    state.up(1, dx, dy);
-    assert.deepEqual(events, [key('Win', 91, true), key(name, scan, true),
-      key(name, scan, false), key('Win', 91, false)]);
+    state.up(1, x, y);
+    assert.deepEqual(events, [key('Win', 91, true), key('Win', 91, false)]);
   }
 });
 
@@ -244,10 +244,11 @@ test('parallel two-finger motion keeps scrolling after gesture selection', () =>
   assert.deepEqual(events, [{type: 'wheel', dx: 0, dy: 39}, {type: 'wheel', dx: 0, dy: 36}]);
 });
 
-test('two fingers pan after zoom-in, then return to scroll after closing Magnifier', () => {
+test('two fingers pan after zoom-in, then return to scroll after zooming back out', () => {
   const {state, events} = setup();
-  state.down(1, 'Win', 30, 30);
-  state.up(1, 30, 5);
+  state.down(1, 'ズーム', 30, 80);
+  state.move(move(1, 30, 20));
+  state.up(1, 30, 20);
   events.length = 0;
   state.down(1, 'パッド', 20, 50);
   state.down(2, 'パッド', 70, 50);
@@ -258,8 +259,9 @@ test('two fingers pan after zoom-in, then return to scroll after closing Magnifi
   assert.deepEqual(events, [['→', 77], ['↓', 80]].flatMap(([name, code]) =>
     [key('Ctrl', 29, true), key('Alt', 56, true), key(name, code, true), key(name, code, false),
       key('Alt', 56, false), key('Ctrl', 29, false)]));
-  state.down(1, 'Win', 30, 30);
-  state.up(1, 5, 30);
+  state.down(1, 'ズーム', 30, 20);
+  state.move(move(1, 30, 140));
+  state.up(1, 30, 140);
   events.length = 0;
   state.down(1, 'パッド', 20, 50);
   state.down(2, 'パッド', 70, 50);
@@ -294,8 +296,9 @@ test('local pinch, diagonal pan and reset never send Windows shortcuts', async t
   state.up(1, 60, 20);
   state.up(2, 110, 20);
   await new Promise(resolve => setTimeout(resolve, 120));
-  state.down(1, 'Win', 30, 30);
-  state.up(1, 5, 30);
+  state.down(1, 'ズーム', 30, 20);
+  state.move(move(1, 30, 140));
+  state.up(1, 30, 140);
   await new Promise(resolve => setTimeout(resolve, 60));
   assert.deepEqual(calls, [['zoom', 1.4], ['pan', 0.1, -0.1], ['reset']]);
   assert.equal(state.display.scale, 1);
