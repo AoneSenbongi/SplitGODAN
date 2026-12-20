@@ -195,9 +195,17 @@ test('Ctrl and Alt taps combine for the next key and each releases once', () => 
     key('Alt', 56, false), key('Ctrl', 29, false), key('a', 30, true), key('a', 30, false)
   ]);
 });
+test('Space left of W sends one Space down and up', () => {
+  const {state, events} = setup();
+  assert.deepEqual(state.keys().slice(-3), ['o', 'Space', 'w']);
+  state.down(1, state.keys()[13], 0, 0);
+  state.up(1, 0, 0);
+  assert.deepEqual(events, [key('Space', 57, true), key('Space', 57, false)]);
+});
+
 test('Windows key sends scan code 91 from the auxiliary row', () => {
   const {state, events} = setup();
-  assert.deepEqual(state.keys().slice(-3), ['o', '', 'w']);
+
   state.down(1, 'Win', 0, 0);
   state.up(1, 0, 0);
   assert.deepEqual(events, [key('Win', 91, true), key('Win', 91, false)]);

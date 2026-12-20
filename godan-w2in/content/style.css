@@ -101,6 +101,10 @@ button {
 .letters button.flick-key {
   font-size: clamp(11px, 5.7cqh, 19px);
 }
+.letters button[data-key="Space"] {
+  font-size: clamp(9px, 3.25vw, 13px);
+  background: var(--function);
+}
 button[data-key="次頁"] { font-size: .69rem; }
 button[data-active] { background: var(--active); }
 .hint {

@@ -19,7 +19,7 @@
     r: ['?', '。', '!', '、'], w: ['v', '「」', '', '']
   };
   const symbols = '!\"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~';
-  const letters = ['a', 'k', 'h', 'i', 's', 'm', 'u', 't', 'y', 'e', 'n', 'r', 'o', '', 'w'];
+  const letters = ['a', 'k', 'h', 'i', 's', 'm', 'u', 't', 'y', 'e', 'n', 'r', 'o', 'Space', 'w'];
   // Keep the digit positions from the former number layer.
   ['n', 'u', 't', 'y', 'i', 's', 'm', 'a', 'k', 'h'].forEach((letter, digit) => {
     const choices = flicks[letter] ?? ['', '', '', ''];
