@@ -4,6 +4,10 @@
     "required": [],
     "optional": [
       {
+        "id": "swingrdp.display.overlay",
+        "reason": "横向きでキーと操作帯の幅に合わせて映像の表示領域を調整するため"
+      },
+      {
         "id": "swingrdp.display.zoom",
         "reason": "トラックパッドからRDP映像を拡大・移動するため"
       }

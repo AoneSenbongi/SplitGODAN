@@ -260,15 +260,78 @@
     configureDisplay(active);
   }
 
+  let overlayActive = false;
+  let overlay = null, lastProposal = '', overlayFrame = 0, revision = 0;
+  const pad = document.querySelector('#pad');
+
+  function syncOverlay() {
+    if (!overlay || overlayFrame) return;
+    overlayFrame = requestAnimationFrame(async () => {
+      overlayFrame = 0;
+      const api = overlay, token = ++revision;
+      if (!api || orientation !== 'landscape') return;
+      try {
+        const host = await api.getState();
+        if (token !== revision || api !== overlay) return;
+        overlayActive = host.active && host.userEnabled && !host.hinge;
+        if (!overlayActive) {
+          lastProposal = '';
+          applyWidths(false);
+          return;
+        }
+        // Measure the desired pad before constraining keys to the applied Host bounds.
+        applyWidths(false);
+        const rect = pad.getBoundingClientRect();
+        const insets = {
+          left: rect.left, top: rect.top,
+          right: innerWidth - rect.right, bottom: innerHeight - rect.bottom
+        };
+        const display = api.toCss(host.displayBoundsPx);
+        const input = api.toCss(host.inputBoundsPx);
+        const availableLeft = display.left - input.left;
+        const availableRight = input.right - display.right;
+        // Keep the keys clear of the video even if the Host clamps the request.
+        const limit = Math.min(1, availableLeft / insets.left, availableRight / insets.right);
+        if (limit > 0 && limit < 1) applyWidths(false, limit);
+        const key = JSON.stringify([innerWidth, innerHeight, devicePixelRatio, insets]);
+        if (lastProposal === key) return;
+        lastProposal = key;
+        await api.requestLayout({mode: 'overlay', preferredInsetsCss: insets});
+      } catch (error) {
+        if (token !== revision) return;
+        lastProposal = '';
+        overlayActive = false;
+        applyWidths(false);
+        console.warn('Overlay', error.code);
+      }
+    });
+  }
+
+  window.SWingAPI?.on?.('layout', event => {
+    if (!event.state?.active) lastProposal = '';
+    syncOverlay();
+  });
+  window.addEventListener('resize', syncOverlay);
+
   let displaySession = 0;
   async function configureDisplay(active) {
     const session = ++displaySession;
     state.display = null;
+    overlay = null;
+    overlayActive = false;
+    lastProposal = '';
+    ++revision;
+    applyWidths(false);
     const api = window.SWingAPI;
     if (!active || !api?.isAvailable) return;
     try {
       const info = await api.describe();
-      if (session !== displaySession || !info.permissions.approved.includes('swingrdp.display.zoom')) return;
+      if (session !== displaySession) return;
+      if (info.permissions.approved.includes('swingrdp.display.overlay') && api.display.overlay) {
+        overlay = api.display.overlay;
+        syncOverlay();
+      }
+      if (!info.permissions.approved.includes('swingrdp.display.zoom')) return;
       state.display = new LocalDisplay(api.display);
       await state.display.sync();
     } catch (error) {
@@ -301,12 +364,18 @@
   const canSave = () => !sdk?.__sdk || sdk.hasPermission?.('storage.private');
   let orientation, edited = false;
 
-  function applyWidths() {
+  function applyWidths(schedule = true, scale = 1) {
+    if (schedule && overlay && orientation === 'landscape') {
+      syncOverlay();
+      return;
+    }
     const v = prefs[orientation];
     const style = document.querySelector('main').style;
-    const scroll = v.scrollOn ? v.scroll / 100 : 0;
-    const zoom = v.zoomOn ? v.zoom / 100 : 0;
-    style.setProperty('--letterScale', v.letters / 100);
+    const max = orientation === 'portrait' ? 120 : overlayActive ? 140 : 100;
+    const factor = value => Math.min(value, max) * scale / 100;
+    const scroll = v.scrollOn ? factor(v.scroll) : 0;
+    const zoom = v.zoomOn ? factor(v.zoom) : 0;
+    style.setProperty('--letterScale', factor(v.letters));
     style.setProperty('--scrollScale', scroll);
     style.setProperty('--zoomScale', zoom);
     document.querySelector('#strip').hidden = !scroll;
@@ -322,7 +391,7 @@
         const v = saved[side];
         if (!v || typeof v.scrollOn !== 'boolean' || typeof v.zoomOn !== 'boolean') continue;
         if (ranges.every(r => Number.isFinite(v[r.name]) && v[r.name] >= +r.min &&
-            v[r.name] <= (side === 'portrait' ? 120 : 100))) {
+            v[r.name] <= (side === 'portrait' ? 120 : 140))) {
           for (const key of Object.keys(defaults)) prefs[side][key] = v[key];
         }
       }
@@ -338,7 +407,7 @@
   }
   function fill(v) {
     for (const r of ranges) {
-      r.max = orientation === 'portrait' ? 120 : 100;
+      r.max = orientation === 'portrait' ? 120 : overlayActive ? 140 : 100;
       r.value = v[r.name];
     }
     fields.scrollOn.checked = v.scrollOn;
@@ -381,9 +450,13 @@
     if (top.childElementCount && panel.classList.contains('landscape') === landscape) return;
     if (top.childElementCount) cancel('画面回転');
     dialog.close();
+    ++revision;
+    lastProposal = '';
+    overlayActive = false;
     orientation = landscape ? 'landscape' : 'portrait';
     panel.classList.toggle('landscape', landscape);
-    applyWidths();
+    applyWidths(false);
+    syncOverlay();
     const make = name => button(name, labels[name] ?? name);
     top.replaceChildren(...(landscape ? landscapeTop : portraitTop).map(make));
     top.children[landscape ? 3 : 2].after(gear);
