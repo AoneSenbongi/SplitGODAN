@@ -189,7 +189,7 @@ main:has(#panel.landscape) h1 { display: none; }
 .landscape #top [data-key="↑"] { grid-column: 7; }
 .landscape #top [data-key="Win"] { grid-column: 8; }
 .landscape #top [data-key="Backspace"] { grid-column: 9; }
-.landscape #top [data-key="Enter"] { grid-column: 10; }
+.landscape #top [data-key="→"] { grid-column: 10; }
 .landscape #bottom [data-key="右クリック"] { grid-column: 6 / 8; }
 .landscape #bottom button { grid-row: 3; }
 .landscape .aux [data-key$="クリック"]:not([data-active]) { background: var(--pad); }

@@ -12,6 +12,12 @@ const assert=require('node:assert/strict');
   for(const [width,height] of [[870,365],[390,844],[320,302],[870,184]]){
    await page.setViewportSize({width,height});
    await page.waitForTimeout(130);
+   const corners=await page.evaluate(()=>{
+    const panel=document.querySelector('#panel').getBoundingClientRect();
+    const key=(x,y)=>document.elementFromPoint(x,y).closest('button')?.dataset.key;
+    return [key(5,panel.top+5),key(5,panel.bottom-5),key(panel.right-5,panel.top+5),key(panel.right-5,panel.bottom-5)];
+   });
+   assert.deepEqual(corners,width>height ? ['Ctrl','Shift','→','Enter'] : ['Shift','Space','Backspace','Enter']);
    const before=await box('vowels');
    await tap('gear');
    await page.fill('[name=letters]','85');

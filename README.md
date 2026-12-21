@@ -12,9 +12,9 @@
 
 時計とナビゲーションバーを隠すには，SWingRDPの設定で「接続中は全画面（Immersive）」をオンにします。
 
-0.1.25は[Display Overlay API](https://github.com/KAKURITU-P/SWingRDP/blob/e0b5547/docs/display-overlay.md)対応Host向けです。Input管理で `swingrdp.display.overlay` を承認し，接続後にInputメニューで重ね表示を有効にしてください。ズームは別の任意権限です。旧Hostは未知の拡張権限を拒否するため，[署名版0.1.24](./SplitGODAN-0.1.24-signed.w2in)を使ってください。
+0.1.26は[Display Overlay API](https://github.com/KAKURITU-P/SWingRDP/blob/e0b5547/docs/display-overlay.md)対応Host向けです。Input管理で `swingrdp.display.overlay` を承認し，接続後にInputメニューで重ね表示を有効にしてください。ズームは別の任意権限です。旧Hostは未知の拡張権限を拒否するため，[署名版0.1.24](./SplitGODAN-0.1.24-signed.w2in)を使ってください。
 
-横向きでは上段左端にShift、右端に↑・Win・BS・Enterを配置しました。下段右側は↓・←・→です。中央の無表記の左右ボタンを押しながら、別の指でパッドを動かせます。短いタップは左クリックです。
+0.1.26の横向き配列では左上がCtrl，左下がShiftです。右側は上段が↑・Win・BS・→，下段が↓・←・Enterです。中央の無表記の左右ボタンを押しながら、別の指でパッドを動かせます。短いタップは左クリックです。
 
 ![横向きの操作テスト](docs/images/landscape-touch.png)
 
@@ -23,7 +23,7 @@ SWingRDP 1.3.1ではこの配列全体がInput欄に収まり、中央は相対�
 
 ## SWingRDPで使う
 
-1. [SplitGODAN-0.1.25-signed.w2in](./SplitGODAN-0.1.25-signed.w2in) を開き、Download raw file でスマートフォンに保存します。
+1. [SplitGODAN-0.1.26-signed.w2in](./SplitGODAN-0.1.26-signed.w2in) を開き、Download raw file でスマートフォンに保存します。
 2. [SWingRDP](https://github.com/KAKURITU-P/SWingRDP) のInput管理からファイルを追加します。Ed25519で署名した試作版です。キーボード、ポインター、スクロール、テキスト入力の権限を確認し、分割GODANを選びます。
 3. 端末側のズームを使う場合は、Input詳細の「SWingRDP独自拡張の権限」で表示の拡大・移動を承認します。更新時には再承認が必要です。
 
@@ -52,7 +52,7 @@ SWingRDP 1.3.1ではこの配列全体がInput欄に収まり、中央は相対�
 
 署名鍵のSHA-256指紋は `4a3914c6a3b47805b4ff411b0a3bd1b15aa3d49c406f41e07b58c10ff242f039` です。SWingRDP 1.3.0-beta.4のPackageReaderで署名を検証しました。
 
-[未署名版](./SplitGODAN-0.1.25.w2in)と署名版では、Runtimeが識別する発行元が変わります。移行時には権限の再承認が必要になる場合があります。接続画面のInput欄で「0.1.25 · 署名済み」を選んでください。下記のビルド手順では未署名版を生成します。
+[未署名版](./SplitGODAN-0.1.26.w2in)と署名版では、Runtimeが識別する発行元が変わります。移行時には権限の再承認が必要になる場合があります。接続画面のInput欄で「0.1.26 · 署名済み」を選んでください。下記のビルド手順では未署名版を生成します。
 
 ## 検証状況
 
@@ -83,7 +83,7 @@ node w2in-tests/layout.cjs
 node w2in-tests/overlay.cjs ../SWingRDP
 git clone https://github.com/KAKURITU-P/W2In-Pads.git ../W2In-Pads
 git -C ../W2In-Pads checkout b9c3c50c130c3ed85272f8f232cc2a036b936f90
-python ../W2In-Pads/tools/build_w2in.py godan-w2in SplitGODAN-0.1.25.w2in
+python ../W2In-Pads/tools/build_w2in.py godan-w2in SplitGODAN-0.1.26.w2in
 ~~~
 
 ## ライセンス

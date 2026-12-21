@@ -344,8 +344,8 @@
   const clicks = document.querySelector('#clicks');
   const portraitTop = ['Shift', 'Esc', 'Tab', 'Alt', '半/全', 'Ctrl', 'Backspace'];
   const portraitBottom = ['Space', '←', '↑', '切替', '↓', '→', 'Win', 'Enter'];
-  const landscapeTop = ['Shift', 'Esc', 'Tab', '半/全', '↑', 'Win', 'Backspace', 'Enter'];
-  const landscapeBottom = ['Ctrl', 'Alt', 'Space', '切替', '左クリック', '右クリック', '↓', '←', '→'];
+  const landscapeTop = ['Ctrl', 'Esc', 'Tab', '半/全', '↑', 'Win', 'Backspace', '→'];
+  const landscapeBottom = ['Shift', 'Alt', 'Space', '切替', '左クリック', '右クリック', '↓', '←', 'Enter'];
   const labels = {Backspace: '⌫', 左クリック: '', 右クリック: ''};
 
   const dialog = document.querySelector('#settings');
