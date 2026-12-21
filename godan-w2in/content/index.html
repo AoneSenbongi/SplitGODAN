@@ -31,5 +31,15 @@
       <div id="bottom" class="aux"></div>
     </section>
   </main>
+  <dialog id="settings" aria-labelledby="heading">
+    <form method="dialog">
+      <strong id="heading"></strong>
+      <label>英字キー<input type="range" name="letters" min="75" step="5" value="100"><output></output></label>
+      <label><span><input type="checkbox" name="scrollOn" checked>スクロール</span><input type="range" name="scroll" min="50" step="5" value="100" aria-label="スクロール帯の幅"><output></output></label>
+      <label><span><input type="checkbox" name="zoomOn" checked>ズーム</span><input type="range" name="zoom" min="50" step="5" value="100" aria-label="ズーム帯の幅"><output></output></label>
+      <small id="notice"></small>
+      <footer><button type="button" id="reset">標準に戻す</button><button type="button" id="dismiss">取消</button><button>適用</button></footer>
+    </form>
+  </dialog>
 </body>
 </html>

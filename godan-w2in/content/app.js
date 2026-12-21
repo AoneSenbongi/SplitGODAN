@@ -285,13 +285,108 @@
   const landscapeBottom = ['Ctrl', 'Alt', 'Space', '切替', '左クリック', '右クリック', '↓', '←', '→'];
   const labels = {Backspace: '⌫', 左クリック: '', 右クリック: ''};
 
+  const dialog = document.querySelector('#settings');
+  const form = dialog.querySelector('form');
+  const fields = form.elements;
+  const ranges = [...form.querySelectorAll('[type=range]')];
+  const notice = dialog.querySelector('#notice');
+  const gear = document.createElement('button');
+  gear.type = 'button';
+  gear.id = 'gear';
+  gear.setAttribute('aria-label', '配列設定');
+  gear.textContent = '⚙︎';
+  const defaults = {letters: 100, scroll: 100, zoom: 100, scrollOn: true, zoomOn: true};
+  const prefs = {portrait: {...defaults}, landscape: {...defaults}};
+  const storageKey = 'layout1';
+  const canSave = () => !sdk?.__sdk || sdk.hasPermission?.('storage.private');
+  let orientation, edited = false;
+
+  function applyWidths() {
+    const v = prefs[orientation];
+    const style = document.querySelector('main').style;
+    const scroll = v.scrollOn ? v.scroll / 100 : 0;
+    const zoom = v.zoomOn ? v.zoom / 100 : 0;
+    style.setProperty('--letterScale', v.letters / 100);
+    style.setProperty('--scrollScale', scroll);
+    style.setProperty('--zoomScale', zoom);
+    document.querySelector('#strip').hidden = !scroll;
+    document.querySelector('#zoom').hidden = !zoom;
+  }
+
+  async function restore() {
+    if (!canSave()) return;
+    try {
+      const saved = JSON.parse(sdk?.__sdk ? await sdk.storage.get(storageKey) : localStorage.getItem(storageKey));
+      if (!saved || edited || dialog.open) return;
+      for (const side of Object.keys(prefs)) {
+        const v = saved[side];
+        if (!v || typeof v.scrollOn !== 'boolean' || typeof v.zoomOn !== 'boolean') continue;
+        if (ranges.every(r => Number.isFinite(v[r.name]) && v[r.name] >= +r.min &&
+            v[r.name] <= (side === 'portrait' ? 120 : 100))) {
+          for (const key of Object.keys(defaults)) prefs[side][key] = v[key];
+        }
+      }
+      if (orientation) applyWidths();
+    } catch { /* Settings are optional. */ }
+  }
+
+  function refresh() {
+    for (const r of ranges) {
+      r.disabled = r.name !== 'letters' && !fields[r.name + 'On'].checked;
+      r.nextElementSibling.value = r.disabled ? 'オフ' : r.value + '%';
+    }
+  }
+  function fill(v) {
+    for (const r of ranges) {
+      r.max = orientation === 'portrait' ? 120 : 100;
+      r.value = v[r.name];
+    }
+    fields.scrollOn.checked = v.scrollOn;
+    fields.zoomOn.checked = v.zoomOn;
+    refresh();
+  }
+  gear.onclick = () => {
+    cancel('配列設定');
+    fill(prefs[orientation]);
+    document.querySelector('#heading').textContent = '配列設定 · ' + (orientation === 'portrait' ? '縦' : '横');
+    notice.textContent = canSave() ? '' : '保存権限がないため今回のみ適用します';
+    dialog.showModal();
+  };
+  form.oninput = refresh;
+  document.querySelector('#reset').onclick = () => fill(defaults);
+  document.querySelector('#dismiss').onclick = () => dialog.close();
+  form.onsubmit = async event => {
+    event.preventDefault();
+    edited = true;
+    const v = prefs[orientation];
+    for (const r of ranges) v[r.name] = +r.value;
+    v.scrollOn = fields.scrollOn.checked;
+    v.zoomOn = fields.zoomOn.checked;
+    applyWidths();
+    if (canSave()) {
+      try {
+        const data = JSON.stringify(prefs);
+        if (sdk?.__sdk) await sdk.storage.set(storageKey, data);
+        else localStorage.setItem(storageKey, data);
+      } catch {
+        notice.textContent = '今回のみ適用しました。保存できませんでした。';
+        return;
+      }
+    }
+    dialog.close();
+  };
+
   function layout(viewport) {
     const landscape = viewport.orientation === 'landscape';
     if (top.childElementCount && panel.classList.contains('landscape') === landscape) return;
     if (top.childElementCount) cancel('画面回転');
+    dialog.close();
+    orientation = landscape ? 'landscape' : 'portrait';
     panel.classList.toggle('landscape', landscape);
+    applyWidths();
     const make = name => button(name, labels[name] ?? name);
     top.replaceChildren(...(landscape ? landscapeTop : portraitTop).map(make));
+    top.children[landscape ? 3 : 2].after(gear);
     bottom.replaceChildren(...(landscape ? landscapeBottom : portraitBottom).map(make));
     clicks.replaceChildren();
     if (!landscape) clicks.append(button('左クリック', ''), button('右クリック', ''));
@@ -302,6 +397,7 @@
   if (sdk?.__sdk) {
     sdk.on('ready', event => {
       if (event.viewport) layout(event.viewport);
+      restore();
       transport(event.transport.state);
     });
     sdk.on('viewport', layout);
@@ -319,6 +415,7 @@
     const resize = () => layout({orientation: media.matches ? 'landscape' : 'portrait'});
     media.addEventListener('change', resize);
     resize();
+    restore();
   }
   new ResizeObserver(draw).observe(canvas);
 })();
