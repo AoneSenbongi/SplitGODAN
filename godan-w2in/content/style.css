@@ -186,9 +186,11 @@ main:has(#panel.landscape) h1 { display: none; }
 .landscape #pad { margin-inline: var(--left) var(--right); }
 .landscape .aux button { font-size: clamp(9px, 2.6vw, 13px); }
 .landscape #top button { grid-row: 1; }
-.landscape #top [data-key="↑"] { grid-column: 8; }
-.landscape #top [data-key="←"] { grid-column: 9; }
-.landscape #top [data-key="→"] { grid-column: 10; }
+.landscape #top [data-key="↓"] { grid-column: 7; }
+.landscape #top [data-key="Win"] { grid-column: 8; }
+.landscape #top [data-key="Backspace"] { grid-column: 9; }
+.landscape #top [data-key="Enter"] { grid-column: 10; }
+.landscape #bottom [data-key="右クリック"] { grid-column: 6 / 8; }
 .landscape #bottom button { grid-row: 3; }
 .landscape .aux [data-key$="クリック"]:not([data-active]) { background: var(--pad); }
 .landscape .aux [data-key="左クリック"] { border-right: 1px solid var(--stroke); }
